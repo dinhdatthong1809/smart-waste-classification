@@ -1,0 +1,7 @@
+,cardboard,glass,metal,paper,plastic,trash
+cardboard,39,9,2,10,1,0
+glass,1,46,8,8,12,0
+metal,0,14,35,4,8,1
+paper,0,5,4,68,12,0
+plastic,4,10,2,3,53,0
+trash,0,2,3,5,0,10

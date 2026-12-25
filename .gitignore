@@ -1,0 +1,17 @@
+# Downloaded dataset, local environment and generated artifacts
+data/
+*.zip
+.venv/
+venv/
+.deps/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+# Large model artifacts: generate with train.py or restore from the course ZIP.
+results/*.joblib
+results/MobileNetV3_backbone.pt

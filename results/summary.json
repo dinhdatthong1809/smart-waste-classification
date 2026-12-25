@@ -1,0 +1,216 @@
+{
+  "dataset_url": "https://raw.githubusercontent.com/garythung/trashnet/master/data/dataset-resized.zip",
+  "seed": 42,
+  "raw": {
+    "raw_counts": {
+      "cardboard": 403,
+      "glass": 501,
+      "metal": 410,
+      "paper": 594,
+      "plastic": 482,
+      "trash": 137
+    },
+    "bad": [],
+    "duplicates": [],
+    "conflicts": [
+      [
+        "glass/glass115.jpg",
+        "metal/metal91.jpg"
+      ],
+      [
+        "glass/glass176.jpg",
+        "plastic/plastic152.jpg"
+      ],
+      [
+        "glass/glass389.jpg",
+        "plastic/plastic332.jpg"
+      ]
+    ]
+  },
+  "n": 2521,
+  "sizes": {
+    "train": 1764,
+    "val": 378,
+    "test": 379
+  },
+  "image_sizes": [
+    {
+      "width": 512,
+      "height": 384,
+      "count": 2521
+    }
+  ],
+  "models": {
+    "MobileNetV3": {
+      "model": "MobileNetV3",
+      "params": {
+        "backbone": "MobileNetV3-Small ImageNet1K V1, frozen",
+        "embedding_dim": 576,
+        "class_weights": [
+          1.0425531914893618,
+          0.8448275862068966,
+          1.027972027972028,
+          0.7067307692307693,
+          0.875,
+          3.0625
+        ],
+        "input": "resize shorter side 256, center crop 224, ImageNet normalization",
+        "best_epoch": 17,
+        "epochs_run": 23,
+        "lr": 0.003,
+        "patience": 6
+      },
+      "training_seconds": 36.822701005,
+      "train": {
+        "accuracy": 0.927437641723356,
+        "precision_macro": 0.9100900439299658,
+        "recall_macro": 0.9337120448639157,
+        "f1_macro": 0.9194432859372853
+      },
+      "val": {
+        "accuracy": 0.8359788359788359,
+        "precision_macro": 0.8123622160269329,
+        "recall_macro": 0.8233080892249247,
+        "f1_macro": 0.8165698347900708
+      },
+      "test": {
+        "accuracy": 0.8153034300791556,
+        "precision_macro": 0.7846909754526109,
+        "recall_macro": 0.7872312075532237,
+        "f1_macro": 0.783117626977276
+      }
+    },
+    "Custom_CNN": {
+      "model": "Custom_CNN",
+      "params": {
+        "conv_channels": [
+          16,
+          32,
+          64,
+          96
+        ],
+        "input": 96,
+        "class_weights": [
+          1.0425531914893618,
+          0.8448275862068966,
+          1.027972027972028,
+          0.7067307692307693,
+          0.875,
+          3.0625
+        ],
+        "augmentation": "horizontal flip, brightness 0.85–1.15",
+        "best_epoch": 14,
+        "epochs_run": 18,
+        "lr": 0.001,
+        "patience": 5
+      },
+      "training_seconds": 138.605428513,
+      "train": {
+        "accuracy": 0.6870748299319728,
+        "precision_macro": 0.7559764024794395,
+        "recall_macro": 0.6621732286625904,
+        "f1_macro": 0.6710527690401521
+      },
+      "val": {
+        "accuracy": 0.626984126984127,
+        "precision_macro": 0.7214975117884669,
+        "recall_macro": 0.6068852532110038,
+        "f1_macro": 0.6250422940658483
+      },
+      "test": {
+        "accuracy": 0.5963060686015831,
+        "precision_macro": 0.6904135045015548,
+        "recall_macro": 0.5730235523284947,
+        "f1_macro": 0.5731182054177572
+      }
+    },
+    "HOG_SVM": {
+      "model": "HOG_SVM",
+      "params": "C=10",
+      "training_seconds": 19.75778961200001,
+      "train": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      },
+      "val": {
+        "accuracy": 0.6798941798941799,
+        "precision_macro": 0.7277381403815225,
+        "recall_macro": 0.6541295448410018,
+        "f1_macro": 0.6767906515164291
+      },
+      "test": {
+        "accuracy": 0.6860158311345647,
+        "precision_macro": 0.7213080979466747,
+        "recall_macro": 0.6355467941426117,
+        "f1_macro": 0.6541751221544346
+      }
+    },
+    "HOG_RF": {
+      "model": "HOG_RF",
+      "params": "n_estimators=250, max_features=sqrt",
+      "training_seconds": 5.916987029999973,
+      "train": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      },
+      "val": {
+        "accuracy": 0.6851851851851852,
+        "precision_macro": 0.7278380349808922,
+        "recall_macro": 0.6491067469332343,
+        "f1_macro": 0.6712931877876817
+      },
+      "test": {
+        "accuracy": 0.662269129287599,
+        "precision_macro": 0.7147738392201294,
+        "recall_macro": 0.6362249632653348,
+        "f1_macro": 0.6601756806154097
+      }
+    }
+  },
+  "selected_by_val_macro_f1": "MobileNetV3",
+  "robustness": [
+    {
+      "condition": "blur_radius_2",
+      "accuracy": 0.8021108179419525,
+      "precision_macro": 0.7631988340156797,
+      "recall_macro": 0.7767201231142193,
+      "f1_macro": 0.7664881543920802
+    },
+    {
+      "condition": "brightness_0.55",
+      "accuracy": 0.7889182058047494,
+      "precision_macro": 0.7630382694100835,
+      "recall_macro": 0.7783070804540332,
+      "f1_macro": 0.7654027331212828
+    }
+  ],
+  "latency": {
+    "MobileNetV3": {
+      "median_ms": 12.004830000023503,
+      "p95_ms": 12.311222200014527
+    },
+    "Custom_CNN": {
+      "median_ms": 3.853618999983155,
+      "p95_ms": 4.3105510000714276
+    },
+    "HOG_SVM": {
+      "median_ms": 7.951456999990114,
+      "p95_ms": 11.232077199997544
+    },
+    "HOG_RF": {
+      "median_ms": 98.50259299992103,
+      "p95_ms": 153.60330819994488
+    }
+  },
+  "device": "cpu",
+  "threads": 4,
+  "versions": {
+    "torch": "2.16.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "sklearn": "1.8.0"
+  }
+}
