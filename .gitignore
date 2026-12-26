@@ -12,6 +12,6 @@ __pycache__/
 .env.*
 !.env.example
 .streamlit/secrets.toml
-# Large model artifacts: generate with train.py or restore from the course ZIP.
-results/*.joblib
-results/MobileNetV3_backbone.pt
+# Training outputs and local uploads, never commit user images.
+train.log
+uploads/
