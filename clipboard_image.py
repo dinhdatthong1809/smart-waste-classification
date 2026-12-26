@@ -22,18 +22,12 @@ def decode_clipboard_payload(payload):
 def paste_component():
     renderer=st.components.v2.component(
         "smart_waste_clipboard",
-        html="""<div class="paste-zone" tabindex="0" role="region" aria-label="Dán ảnh từ clipboard">
-          <div class="paste-title">Dán ảnh từ clipboard</div>
-          <div class="paste-hint">Copy ảnh rồi nhấn <kbd>Ctrl</kbd> + <kbd>V</kbd> hoặc <kbd>⌘</kbd> + <kbd>V</kbd></div>
-        </div>""",
+        # A single plain uploader label doubles as the mounted clipboard listener.
+        # No second dropzone or paste card is displayed.
+        html="""<div class="paste-zone">Chọn ảnh JPEG, PNG hoặc WebP <span>· Ctrl+V / ⌘+V</span></div>""",
         css="""
-.paste-zone{box-sizing:border-box;padding:16px 12px;border:1px dashed #9ab9a7;
- text-align:center;background:#edf5ee;border-radius:12px;color:var(--st-text-color);
- outline:none;transition:border-color .15s}
-.paste-zone:focus-visible{outline:2px solid var(--st-primary-color);outline-offset:2px;border-color:var(--st-primary-color)}
-.paste-title{font-weight:650;font-size:.96rem}
-.paste-hint{margin-top:6px;line-height:1.5;font-size:.84rem;color:#426455}
-kbd{font-family:inherit;padding:2px 5px;border-radius:4px;background:white;border:1px solid #caddce;color:#244a36;font-size:.8rem}
+.paste-zone{font-size:.9rem;line-height:1.4;color:var(--st-text-color)}
+.paste-zone span{font-size:.8rem;color:#597569;white-space:nowrap}
 """,
         js=Path(__file__).with_name("clipboard_paste.mjs").read_text(encoding="utf-8"),
     )

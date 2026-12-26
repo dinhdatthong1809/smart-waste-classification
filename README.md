@@ -42,7 +42,7 @@ Có GPU NVIDIA và cài đúng bộ PyTorch/CUDA thì bỏ `--cpu`. Lần đầu
 
 ## AI Playground
 
-- Upload JPEG/PNG/WebP hoặc copy ảnh rồi dán bằng Ctrl+V / Cmd+V (tối đa 15 MB, 25 megapixel).
+- Một ô chọn ảnh JPEG/PNG/WebP; có thể copy ảnh rồi dán bằng Ctrl+V / Cmd+V trực tiếp ở tab Kiểm thử ảnh (tối đa 15 MB, 25 megapixel).
 - Phân loại đồng thời bốn mô hình, so sánh nhãn, điểm và thời gian xử lý.
 - Grad-CAM cho CNN và MobileNetV3, hiển thị trên ảnh thực sự đi vào mô hình.
 - Dashboard: metrics test, phân bố lớp, confusion matrix và learning curves.

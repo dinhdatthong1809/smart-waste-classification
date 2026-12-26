@@ -66,6 +66,7 @@ st.markdown("""
 .latency-row {font-size:.84rem;color:#597569;line-height:1.35;}
 .latency-row .info-panel {min-width:min(100%,220px);}
 .threshold-row {font-size:.9rem;font-weight:500;}
+.input-heading h3 {font-size:1.25rem;line-height:1.5;margin:0;padding:0;}
 .eyebrow {font-size:.75rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:#b9ebc8;margin-bottom:.7rem;}
 .pred {font-size:1.6rem;font-weight:750;color:#17654e;}
 @media(max-width: 650px){.block-container{padding:1.3rem 1rem}.hero{padding:1.5rem}.hero h1{font-size:1.8rem}}
@@ -158,7 +159,10 @@ play,results,about=st.tabs(["Kiểm thử ảnh","Kết quả thực nghiệm","
 with play:
     left,right=st.columns([.94,1.15],gap="large")
     with left:
-        st.subheader("Ảnh đầu vào")
+        st.markdown(
+            '<div class="info-row input-heading"><h3>Ảnh đầu vào</h3>' +
+            info_icon("Ảnh nên chứa một vật thể rác chính. Nền phức tạp và ảnh nhiều vật thể có thể gây nhầm lẫn.",
+                      "Lưu ý về ảnh đầu vào") + '</div>',unsafe_allow_html=True)
         clipboard=paste_component()
         pasted=getattr(clipboard,"pasted_image",None)
         paste_error=getattr(clipboard,"paste_error",None)
@@ -174,8 +178,8 @@ with play:
             st.session_state["image_error"]=str(paste_error)
 
         upload_key=f"uploaded_photo_{st.session_state.get('upload_generation',0)}"
-        st.file_uploader("Hoặc chọn ảnh JPEG, PNG hoặc WebP",type=["jpg","jpeg","png","webp"],
-                         key=upload_key,on_change=on_upload_change,args=(upload_key,))
+        st.file_uploader("Chọn hoặc dán ảnh JPEG, PNG hoặc WebP",type=["jpg","jpeg","png","webp"],
+                         label_visibility="collapsed",key=upload_key,on_change=on_upload_change,args=(upload_key,))
         active=st.session_state.get("active_image")
         image=None
         key=None
@@ -191,7 +195,6 @@ with play:
         elif st.session_state.get("image_error"):
             st.error(st.session_state["image_error"])
         run=st.button("Phân loại ảnh",type="primary",width="stretch",disabled=image is None or not chosen)
-        st.caption("Ảnh nên chứa một vật thể rác chính. Nền phức tạp và ảnh nhiều vật thể có thể gây nhầm lẫn.")
     with right:
         st.subheader("Dự đoán")
         if run and image is not None:
