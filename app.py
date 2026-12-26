@@ -196,7 +196,10 @@ with play:
             st.error(st.session_state["image_error"])
         run=st.button("Phân loại ảnh",type="primary",width="stretch",disabled=image is None or not chosen)
     with right:
-        st.subheader("Dự đoán")
+        st.markdown(
+            '<div class="info-row input-heading"><h3>Kết quả dự đoán</h3>' +
+            info_icon("Kết quả sẽ xuất hiện tại đây sau khi bạn nhấn Phân loại ảnh. So sánh nhãn, điểm dự đoán (nếu có) và thời gian xử lý.",
+                      "Thông tin về kết quả dự đoán") + '</div>',unsafe_allow_html=True)
         if run and image is not None:
             # Key identifies the exact image and selected models: never show stale results.
             outputs={}
@@ -249,10 +252,6 @@ with play:
                 st.dataframe(pd.DataFrame(rows),hide_index=True,width="stretch")
                 if len({r["class"] for r in good.values()})>1:
                     st.caption("Các mô hình không đồng thuận. Đây là dấu hiệu cần xem xét ảnh; không phải phép xác định nhãn đúng.")
-        else:
-            with st.container(border=True):
-                st.write("Kết quả sẽ xuất hiện tại đây sau khi bạn nhấn **Phân loại ảnh**.")
-                st.caption("So sánh nhãn, điểm dự đoán (nếu có) và thời gian xử lý.")
     if current:
         deep=[n for n in ("MobileNetV3","Custom_CNN") if n in current and "error" not in current[n]]
         if deep:
