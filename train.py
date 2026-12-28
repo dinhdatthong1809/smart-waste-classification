@@ -30,11 +30,13 @@ N = len(CLASSES)
 SEED = 42
 
 def seed_all(seed=SEED):
+    """Cố định seed cho random, numpy và torch để thí nghiệm có thể tái lập."""
     random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
     if torch.cuda.is_available(): torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic=True; torch.backends.cudnn.benchmark=False
 
 def download(data):
+    """Tải và giải nén bộ dữ liệu TrashNet chính thức nếu chưa có sẵn trên máy."""
     if data.is_dir() and all((data/c).is_dir() for c in CLASSES): return
     data.parent.mkdir(parents=True, exist_ok=True)
     z=data.parent/"dataset-resized.zip"
@@ -86,12 +88,17 @@ def split(df):
     return manifest
 
 def read_image(path):
+    """Mở ảnh từ đường dẫn và chuyển về RGB."""
     with Image.open(path) as im: return im.convert("RGB")
-def image_for(row,data): return read_image(data/row.file)
+def image_for(row,data):
+    """Đọc ảnh RGB tương ứng với một dòng manifest (ghép thư mục gốc với đường dẫn tương đối)."""
+    return read_image(data/row.file)
 def save_fig(out,name):
+    """Căn chỉnh bố cục, lưu biểu đồ matplotlib ra file PNG rồi đóng figure để giải phóng bộ nhớ."""
     plt.tight_layout(); plt.savefig(out/name,dpi=180,bbox_inches="tight"); plt.close()
 
 def eda(manifest,data,out):
+    """Phân tích khám phá dữ liệu: vẽ phân bố lớp theo split, ảnh mẫu và histogram độ sáng."""
     counts=pd.crosstab(manifest.category,manifest.split).reindex(CLASSES).reindex(columns=["train","val","test"])
     counts["total"]=counts.sum(axis=1); counts.to_csv(out/"split_counts.csv")
     fig,ax=plt.subplots(figsize=(8,4))
@@ -120,9 +127,11 @@ def features(img):
     hist=np.concatenate([np.histogram(a[:,:,k],bins=16,range=(0,1))[0]/(96*96) for k in range(3)])
     return np.concatenate([v,hist]).astype(np.float32)
 def metrics(y,p):
+    """Tính accuracy, precision, recall và macro-F1 từ nhãn thật y và nhãn dự đoán p."""
     pr,re,f1,_=precision_recall_fscore_support(y,p,labels=list(range(N)),average="macro",zero_division=0)
     return {"accuracy":float(accuracy_score(y,p)),"precision_macro":float(pr),"recall_macro":float(re),"f1_macro":float(f1)}
 def record_model(name,preds,ys,params,tr_time,outputs,out):
+    """Ghi lại metrics cho cả ba split, lưu confusion matrix và báo cáo theo lớp của một mô hình ra file CSV."""
     m={"model":name,"params":params,"training_seconds":tr_time}
     for s in ["train","val","test"]: m[s]=metrics(ys[s],preds[s])
     outputs[name]=m
@@ -132,6 +141,7 @@ def record_model(name,preds,ys,params,tr_time,outputs,out):
     pd.DataFrame(report).T.to_csv(out/(name+"_class_metrics.csv"))
     return m
 def train_classical(ds,ys,data,out,outputs,predictions):
+    """Trích đặc trưng HOG + RGB rồi huấn luyện SVM và Random Forest, chọn siêu tham số tốt nhất theo validation F1."""
     print("Extracting HOG + RGB features",flush=True)
     xs={s:np.stack([features(image_for(r,data)) for r in ds[s].itertuples()]) for s in ds}
     for name,grid in [
@@ -161,18 +171,21 @@ class SmallCNN(nn.Module):
     def forward(self,x): return self.classifier(self.features(x))
 
 def tensors(ds,data,size):
+    """Resize ảnh về kích thước vuông và chuyển thành tensor NCHW chuẩn hóa [0,1] cho CNN."""
     arr=np.stack([np.asarray(image_for(r,data).resize((size,size)),dtype=np.uint8) for r in ds.itertuples()])
     return torch.from_numpy(arr).permute(0,3,1,2).float()/255.0
 def loader(x,y,batch=64,shuffle=False):
+    """Tạo DataLoader từ tensor ảnh và nhãn để duyệt dữ liệu theo batch."""
     return DataLoader(TensorDataset(x,torch.tensor(y,dtype=torch.long)),batch_size=batch,shuffle=shuffle,num_workers=0)
 def augment(x):
-    # Augmentation train-only: lật ngang và thay đổi sáng nhẹ (không làm đổi nhãn).
+    """Tăng cường dữ liệu chỉ cho tập train: lật ngang và thay đổi độ sáng nhẹ, không làm đổi nhãn."""
     mask=torch.rand(len(x),device=x.device)<.5
     x=x.clone(); x[mask]=x[mask].flip(-1)
     gain=torch.empty((len(x),1,1,1),device=x.device).uniform_(.85,1.15)
     return (x*gain).clamp(0,1)
 @torch.no_grad()
 def evaluate(model,dl,device,criterion):
+    """Chạy mô hình ở chế độ eval trên một DataLoader, trả về mảng dự đoán và loss trung bình."""
     model.eval(); pred=[]; total=0
     for x,y in dl:
         x,y=x.to(device),y.to(device); z=model(x)
@@ -180,6 +193,7 @@ def evaluate(model,dl,device,criterion):
         pred.extend(z.argmax(1).cpu().numpy().tolist())
     return np.array(pred),total/len(dl.dataset)
 def fit_deep(name,model,x,ys,device,criterion,epochs,lr,patience,apply_aug,out,outputs,predictions,params,start=None):
+    """Huấn luyện mô hình deep learning với early stopping theo validation macro-F1, lưu trọng số và lịch sử tốt nhất."""
     seed_all(); dl={s:loader(x[s],ys[s],64,shuffle=False) for s in x}
     train_dl=loader(x["train"],ys["train"],64,shuffle=True)
     model.to(device); opt=torch.optim.AdamW(model.parameters(),lr=lr,weight_decay=1e-4)
@@ -210,22 +224,25 @@ def fit_deep(name,model,x,ys,device,criterion,epochs,lr,patience,apply_aug,out,o
     return model
 
 def mobile_backbone(device, pretrained=True):
+    """Dựng backbone MobileNetV3-Small từ trọng số ImageNet, đóng băng toàn bộ tham số để trích đặc trưng."""
     weights=models.MobileNet_V3_Small_Weights.IMAGENET1K_V1 if pretrained else None
     net=models.mobilenet_v3_small(weights=weights)
     body=nn.Sequential(net.features,net.avgpool,nn.Flatten()).to(device).eval()
     for p in body.parameters(): p.requires_grad=False
     return body
 def mobile_preprocess(img):
-    # Cùng chuẩn ImageNet và crop như trọng số chính thức của torchvision.
+    """Tiền xử lý ảnh đúng chuẩn ImageNet (resize, center crop, normalize) như trọng số chính thức của torchvision."""
     return models.MobileNet_V3_Small_Weights.IMAGENET1K_V1.transforms()(img)
 @torch.no_grad()
 def mobile_emb(ds,data,backbone,device):
+    """Trích vector đặc trưng (embedding) của toàn bộ tập ảnh qua backbone MobileNet, xử lý theo từng batch 64 ảnh."""
     vec=[]
     for pos in range(0,len(ds),64):
         a=torch.stack([mobile_preprocess(image_for(r,data)) for r in ds.iloc[pos:pos+64].itertuples()])
         vec.append(backbone(a.to(device)).cpu())
     return torch.cat(vec)
 def train_deep(ds,ys,data,out,outputs,predictions,args):
+    """Huấn luyện hai mô hình deep: MobileNetV3 (transfer learning qua embedding) và Custom CNN, có class weight để cân bằng lớp."""
     device=torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
     weights=compute_class_weight("balanced",classes=np.arange(N),y=ys["train"])
     criterion=nn.CrossEntropyLoss(weight=torch.tensor(weights,dtype=torch.float32,device=device))
@@ -244,6 +261,7 @@ def train_deep(ds,ys,data,out,outputs,predictions,args):
     return {"MobileNetV3":(backbone,head),"Custom_CNN":cnn},device
 
 def predict_image(name,img,model,out,device):
+    """Dự đoán chỉ số lớp cho một ảnh, định tuyến đúng đường xử lý theo loại mô hình (HOG, MobileNet hay CNN)."""
     if name in ("HOG_RF","HOG_SVM"):
         return int(model.predict(features(img)[None])[0])
     with torch.no_grad():
@@ -253,6 +271,7 @@ def predict_image(name,img,model,out,device):
         return int(model(x).argmax(1).item())
 
 def analyze(out,ds,data,ys,outputs,predictions,deep_models,device):
+    """Chọn mô hình tốt nhất theo validation F1, lưu metrics, vẽ biểu đồ so sánh/learning curve và đo robustness lẫn latency."""
     # Chọn duy nhất bằng validation F1, không chọn theo test.
     best=max(outputs,key=lambda k:outputs[k]["val"]["f1_macro"])
     print("SELECTED ON VALIDATION",best,flush=True)
@@ -318,6 +337,7 @@ def analyze(out,ds,data,ys,outputs,predictions,deep_models,device):
     return best,robustness,latency
 
 def main():
+    """Điểm vào: đọc tham số dòng lệnh, tải dữ liệu, chia split, huấn luyện mọi mô hình và ghi tổng kết ra summary.json."""
     ap=argparse.ArgumentParser()
     ap.add_argument("--data",type=Path,default=Path("data/dataset-resized"))
     ap.add_argument("--out",type=Path,default=Path("results"))

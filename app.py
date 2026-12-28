@@ -85,6 +85,7 @@ if not (ROOT/"summary.json").exists():
 report=json.loads((ROOT/"summary.json").read_text(encoding="utf-8"))
 
 def available(name):
+    """Kiểm tra checkpoint của mô hình đã tồn tại trong thư mục results hay chưa."""
     if name == "MobileNetV3":
         return (ROOT/"MobileNetV3.pt").exists()
     ext=".joblib" if name.startswith("HOG_") else ".pt"
@@ -92,10 +93,12 @@ def available(name):
 
 @st.cache_resource(show_spinner=False)
 def get_model(name):
+    """Tải mô hình theo tên và lưu cache để không phải tải lại giữa các lần dự đoán."""
     torch.set_num_threads(2)
     return load_model(name,ROOT)
 
 def decode_image(raw):
+    """Giải mã byte ảnh thành RGB, giới hạn dung lượng/kích thước và chỉ chấp nhận JPEG, PNG, WebP (chống ảnh độc hại)."""
     if len(raw) > MAX_IMAGE_BYTES:
         raise ValueError("Ảnh phải nhỏ hơn 15 MB.")
     Image.MAX_IMAGE_PIXELS=25_000_000
@@ -109,17 +112,20 @@ def decode_image(raw):
     return im
 
 def reset_prediction():
+    """Xóa kết quả dự đoán và Grad-CAM đã lưu trong session để tránh hiển thị kết quả cũ."""
     st.session_state.pop("waste_prediction",None)
     st.session_state.pop("waste_cam",None)
 
 
 def set_active_image(raw, name, source):
+    """Đặt ảnh đang xử lý vào session (kèm tên và nguồn: upload/clipboard) và xóa kết quả dự đoán cũ."""
     st.session_state["active_image"]={"raw":raw,"name":name,"source":source}
     st.session_state.pop("image_error",None)
     reset_prediction()
 
 
 def clear_active_image():
+    """Gỡ ảnh đang xử lý khỏi session và đổi key uploader để xóa luôn file đã tải lên trước đó."""
     st.session_state.pop("active_image",None)
     st.session_state.pop("image_error",None)
     reset_prediction()
@@ -128,6 +134,7 @@ def clear_active_image():
 
 
 def on_upload_change(widget_key):
+    """Callback khi người dùng tải/bỏ file: cập nhật ảnh đang xử lý theo file mới hoặc dọn sạch nếu đã bỏ chọn."""
     f=st.session_state.get(widget_key)
     if f is not None:
         set_active_image(f.getvalue(),f.name,"upload")
